@@ -1,0 +1,43 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net6.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <AssemblyName>Disfigure.CombatHud</AssemblyName>
+    <RootNamespace>Disfigure.Mods.CombatHud</RootNamespace>
+    <Version>0.3.0</Version>
+
+    <GamePath Condition="'$(GamePath)' == '' and '$(DISFIGURE_GAME_PATH)' != ''">$(DISFIGURE_GAME_PATH)</GamePath>
+    <GamePath Condition="'$(GamePath)' == '' and Exists('$(MSBuildProjectDirectory)\..\..\BepInEx\interop\Assembly-CSharp.dll')">$(MSBuildProjectDirectory)\..\..\</GamePath>
+    <GamePath Condition="'$(GamePath)' == '' and Exists('$(MSBuildProjectDirectory)\..\BepInEx\interop\Assembly-CSharp.dll')">$(MSBuildProjectDirectory)\..\</GamePath>
+    <GamePath Condition="'$(GamePath)' == '' and Exists('$(MSBuildProjectDirectory)\BepInEx\interop\Assembly-CSharp.dll')">$(MSBuildProjectDirectory)\</GamePath>
+    <GamePath>$([MSBuild]::EnsureTrailingSlash('$(GamePath)'))</GamePath>
+    <BepInExPath>$([MSBuild]::EnsureTrailingSlash('$(GamePath)'))BepInEx\</BepInExPath>
+    <InteropPath>$(BepInExPath)interop\</InteropPath>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="$(BepInExPath)core\BepInEx.Core.dll" Private="false" />
+    <Reference Include="$(BepInExPath)core\BepInEx.Unity.IL2CPP.dll" Private="false" />
+    <Reference Include="$(BepInExPath)core\0Harmony.dll" Private="false" />
+    <Reference Include="$(BepInExPath)core\Il2CppInterop.HarmonySupport.dll" Private="false" />
+    <Reference Include="$(BepInExPath)core\Il2CppInterop.Runtime.dll" Private="false" />
+    <Reference Include="$(BepInExPath)core\Il2CppInterop.Common.dll" Private="false" />
+    <Reference Include="$(InteropPath)*.dll" Private="false" />
+  </ItemGroup>
+
+  <Target Name="CheckGamePath" BeforeTargets="ResolveAssemblyReferences">
+    <Error Condition="!Exists('$(InteropPath)Assembly-CSharp.dll')"
+           Text="Could not find Disfigure with BepInEx. Set GamePath with -p:GamePath=... or DISFIGURE_GAME_PATH, install BepInEx, and launch the game once to generate interop. Missing: $(InteropPath)Assembly-CSharp.dll" />
+  </Target>
+
+  <Target Name="Deploy" AfterTargets="Build" Condition="'$(Deploy)' == 'true'">
+    <MakeDir Directories="$(BepInExPath)plugins\CombatHud\" />
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(BepInExPath)plugins\CombatHud\" />
+    <Message Importance="high" Text="Deployed: $(TargetFileName) -> $(BepInExPath)plugins\CombatHud\" />
+  </Target>
+
+</Project>

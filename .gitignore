@@ -1,0 +1,20 @@
+# Build output
+**/bin/
+**/obj/
+.vs/
+*.user
+*.suo
+*.log
+
+# Local tooling and dependencies
+.tmp/
+.dotnet-home/
+.nuget/
+.cache/
+BepInEx/
+dotnet/
+
+# Local test artifacts
+backups/
+debug/
+dist/

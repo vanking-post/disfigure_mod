@@ -1,0 +1,104 @@
+﻿Disfigure 联机辅助 Mod 使用说明
+================================
+
+一、适用范围
+- 游戏：Disfigure，Steam Windows 64 位版。
+- 本 Mod 编译并测试时对应的游戏 build：26906167。
+- 加载器：BepInEx 6.0.0-be.785（Unity IL2CPP）。
+- Mod：Disfigure Combat HUD 0.3.0。
+- 不需要另外安装 .NET SDK；BepInEx 运行所需的 dotnet 文件已经放在本包中。
+- 本包不包含任何存档、个人日志、BepInEx 已生成的 interop 或本地配置。
+
+如果游戏更新到新的 build，或者朋友使用的是其他平台、其他游戏版本，本 Mod 可能失效，需要重新编译和测试。
+
+二、包里有什么
+- BepInEx、dotnet、winhttp.dll、doorstop_config.ini、.doorstop_version：BepInEx 加载器。
+- BepInEx\plugins\CombatHud\Disfigure.CombatHud.dll：本 Mod。
+- CombatHud-README.md：Mod 的详细功能说明、构建方法和测试记录。
+- Source\CombatHud\：Mod 源码（C# / .NET 6 项目、README 和截图），方便他人修改。
+- BEPINEX-LICENSE.txt：BepInEx 的 LGPL-2.1 许可证文本。
+- 使用说明.txt：本文件。
+
+三、安装
+1. 完全退出 Disfigure。
+2. 在 Steam 库中右键 Disfigure → 管理 → 浏览本地文件，确认打开的目录里有 Disfigure.exe。示例：
+   ...\steamapps\common\Disfigure\
+   注意：必须是包含 Disfigure.exe 的游戏根目录，不要复制到 Disfigure_Data 里面。
+3. 解压本包。找到里面包含 BepInEx、dotnet、winhttp.dll、doorstop_config.ini、.doorstop_version 的那一层，把这一层的全部内容复制到游戏根目录（与 Disfigure.exe 同级）。
+   - 如果系统提示合并文件夹或替换文件，选择“是”或“替换”。
+   - 如果解压后多了一层文件夹，请进入那一层再复制里面的内容，不要把外层文件夹整个丢进游戏目录。
+   - 安装完成后，至少应包含：
+       Disfigure.exe
+       winhttp.dll
+       doorstop_config.ini
+       .doorstop_version
+       dotnet\
+       BepInEx\
+         plugins\CombatHud\Disfigure.CombatHud.dll
+       Source\
+         CombatHud\
+           Disfigure.CombatHud.csproj
+           README.md
+           *.cs
+4. 第一次启动游戏。首次启动时 BepInEx 需要生成 BepInEx\interop，可能需要等待几十秒。进入主菜单后再正常退出。
+5. 检查日志文件：
+   BepInEx\LogOutput.log
+   应能搜索到：
+   Disfigure Combat HUD 0.3.0 loaded.
+   如果第一次启动没有出现这行，正常退出后再启动一次。
+6. 开始一局游戏；进入地图后 HUD 才会显示。
+
+如果电脑里之前装过 BepInEx：
+- 本包不会删除 BepInEx\plugins 下的其他 Mod，但会用本包的 BepInEx 核心文件覆盖同名文件。建议先备份原来的 BepInEx 文件夹。
+- 如果已有 BepInEx 6，也可以先只把 Disfigure.CombatHud.dll 复制到自己的 BepInEx\plugins\CombatHud\ 目录下试试；如果无法加载，再使用本包的完整加载器。
+- 不要同时安装 MelonLoader。若已经安装，请先备份并移除后再使用本包。
+
+四、使用方法
+- T：显示/隐藏 HUD。只在一局游戏内有效，每个玩家独立。
+- R：开启/关闭击杀掉心。状态会保存到配置。联机时只有房主能切换。
+- F6：增加 1 颗心。
+- Shift+F6：增加 5 颗心。
+- HUD 默认显示两行：
+    DPS (3s): 当前每秒伤害
+    Enemies: 当前在场敌人数
+- 默认掉心概率（按敌人经验等级 1~7）：
+    0.2%、0.4%、0.6%、1%、5%、8%、10%
+- 配置文件会在第一次启动后生成：
+    BepInEx\config\local.disfigure.combathud.cfg
+  关闭游戏后可以修改其中的概率。
+- 想快速测试联机掉心，可以把配置文件中的 Level1ChancePercent 临时改成 100。测试完成后请改回 0.2。
+
+五、联机说明
+- 联机时，掉心判定和 F6/Shift+F6 只对房主生效；其他客户端按这些键无效。
+- 设计上，房主掉落的心走游戏原版的网络掉心入口，其他使用原版客户端的玩家不需要安装 Mod 也能看到并拾取。安装本 Mod 的客户端不会各自重复判定掉心。
+- 0.3.0 的联机功能尚未在两台设备或两个客户端上完成最终实测（制作时只有一台设备）。请重点测试：
+    1) 房主掉心后，另一名玩家能不能看到并捡起心；
+    2) 房主按 F6 后，另一名玩家能不能在房主血条或心数上看到变化。
+- 如果队友看不到心、捡不到心，或者 F6 后不同步，请把下面这个日志文件发给分享者：
+    BepInEx\LogOutput.log
+  日志不包含游戏存档。
+
+六、卸载
+- 只卸载本 Mod：关闭游戏，删除 BepInEx\plugins\CombatHud 文件夹。
+- 彻底移除加载器（请确认没有其他 BepInEx 插件）：
+  删除游戏根目录的 BepInEx 文件夹、dotnet 文件夹，以及 winhttp.dll、doorstop_config.ini、.doorstop_version。
+- 删除本 Mod 不会删除游戏存档。存档通常位于：
+    %USERPROFILE%\AppData\LocalLow\ColdBrew Entertainment\Disfigure
+- 本 Mod 会修改局内生命并增加掉心概率，属于作弊功能；建议只在和朋友私下联机或单机时使用。
+
+七、常见问题
+- 进游戏没有 HUD：先检查 BepInEx\LogOutput.log 中有没有 “Disfigure Combat HUD 0.3.0 loaded.”。HUD 只在一局地图内显示，主菜单不显示；进入地图后按 T 可以切换。
+- 找不到 BepInEx\interop 或 config：先启动并退出一次游戏，让加载器完成初始化。如果杀毒软件拦截了 winhttp.dll，请允许后再试。
+- 需要更多技术说明：见同目录的 CombatHud-README.md。
+
+八、修改源码
+- 源码目录：Source\CombatHud。修改 .cs 文件后需要重新编译。
+- 需要安装 .NET SDK 6.0 或更高版本；编译依赖游戏目录中已生成的 BepInEx\interop\Assembly-CSharp.dll。
+- 如果整个包已经复制到游戏根目录，打开终端进入 Source\CombatHud，执行：
+    dotnet build .\Disfigure.CombatHud.csproj -c Release
+  项目会自动向上查找游戏根目录。
+- 如果源码单独放在其他位置，需要用 -p:GamePath 指定游戏根目录：
+    dotnet build .\Disfigure.CombatHud.csproj -c Release -p:GamePath="D:\SteamLibrary\steamapps\common\Disfigure"
+- 编译完成后，把 .\bin\Release\net6.0\Disfigure.CombatHud.dll 复制到 BepInEx\plugins\CombatHud\；
+  也可以在编译时加上 -p:Deploy=true，让项目自动复制。
+- 使用较新的 .NET SDK 首次编译时，可能需要联网还原 .NET 6 targeting pack。
