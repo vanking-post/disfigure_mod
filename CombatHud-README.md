@@ -6,7 +6,7 @@
 
 - **DPS（3 秒滚动窗口）**：读取游戏整局累计伤害的增量，按游戏时间换算成每秒伤害。
 - **敌人数量**：读取游戏自己的当前在场敌人数。
-- **Mini-boss 头顶血条**：每个 mini-boss 一条；灰色外边框、绿色当前血量填充；跟随 mini-boss 移动。多部位 mini-boss 按全部部位的总血量计算。只要血条锚点在屏幕内就显示，不做墙体遮挡判断。
+- **Mini-boss 头顶血条**：每个 mini-boss 一条；默认 330×30 像素（1080p，含 6 px 灰色外边框）；绿色填充表示当前总血量，填充颜色按总最大生命值做对数渐变（2,500 最浅，900,000 最深）；跟随 mini-boss 移动。多部位 mini-boss 按全部部位的总血量计算。只要血条锚点在屏幕内就显示，不做墙体遮挡判断。
 - **T 键**：显示或隐藏 HUD 和 mini-boss 血条；状态保存在配置文件中。
 - **R 键**：开启或关闭“击杀敌人掉心”；关闭时立即停止判定。状态会保存。
 - **F6**：增加 1 颗心。
@@ -17,15 +17,15 @@
 
 | 敌人 `expLevel` | 常见来源 | 每次击杀掉心概率 |
 |---:|---|---:|
-| 1 | 普通/精英敌人 | 0.2% |
-| 2 | 普通/精英敌人 | 0.4% |
-| 3 | 普通/精英敌人 | 0.6% |
+| 1 | 普通敌人 | 0.2% |
+| 2 | 普通敌人 | 0.4% |
+| 3 | 普通敌人 | 0.6% |
 | 4 | 普通敌人和部分 mini-boss | 1% |
 | 5 | mini-boss | 5% |
 | 6 | mini-boss | 8% |
 | 7 | mini-boss | 10% |
 
-说明：`expLevel` 1~4 是普通/精英敌人；5~7 出现在 mini-boss 上。大 Boss 另有心血/变异掉落逻辑，不经过这个经验掉落入口。
+说明：`expLevel` 1~4 会出现在普通敌人上，其中 4 级也会出现在部分 mini-boss 上；5~7 出现在 mini-boss 上。大 Boss 另有心血/变异掉落逻辑，不经过这个经验掉落入口。
 
 ## 环境
 
@@ -33,7 +33,7 @@
 - BepInEx `6.0.0-be.785`（Unity IL2CPP, win-x64）
 - 本机测试的游戏 build：`26906167`
 - 插件编译目标：`net6.0`
-- 版本：`0.4.0`
+- 版本：`0.5.0`
 
 ## 安装
 
@@ -41,7 +41,7 @@
 2. 将 BepInEx 6 IL2CPP win-x64 安装到游戏根目录。
 3. 把 `BepInEx/plugins/CombatHud/Disfigure.CombatHud.dll` 放到游戏根目录下的相同位置。
 4. 启动游戏一次，让 BepInEx 生成 `BepInEx\interop`。
-5. 查看 `BepInEx\LogOutput.log`，应出现 `Disfigure Combat HUD 0.4.0 loaded`。
+5. 查看 `BepInEx\LogOutput.log`，应出现 `Disfigure Combat HUD 0.5.0 loaded`。
 
 卸载本模组：关闭游戏，删除 `BepInEx\plugins\CombatHud\` 文件夹即可。要移除整个加载器（仅在没装其他 Mod 时），再删除整个 `BepInEx` 目录和游戏根目录的 `winhttp.dll`、`doorstop_config.ini`、`.doorstop_version`、`dotnet` 目录。
 
@@ -63,7 +63,7 @@ Enemies: 37
 
 HUD 位于屏幕左侧约 30% 高度处，按分辨率缩放。HUD 在主菜单和角色死亡后隐藏。角色死亡后按键不再生效。
 
-Mini-boss 血条显示在 mini-boss 模型上沿，跟随模型移动；每个 mini-boss 只显示一条血条，多部位 mini-boss 使用各部位当前生命和最大生命的合计值。只要血条锚点在屏幕内就显示，不检查墙体遮挡。该类血条属于本地 UI，不是世界空间对象。
+Mini-boss 血条显示在 mini-boss 模型上沿，跟随模型移动；每个 mini-boss 只显示一条血条，多部位 mini-boss 使用各部位当前生命和最大生命的合计值。默认整体尺寸为 330×30 像素（1080p，含 6 px 灰色边框），头顶间距为 5 px。填充颜色按最大总生命值取对数后，从浅绿渐变到深绿，与当前剩余血量无关。只要血条锚点在屏幕内就显示，不检查墙体遮挡。该类血条属于本地 UI，不是世界空间对象。
 
 ## 合作模式
 
@@ -84,6 +84,7 @@ Mini-boss 血条显示在 mini-boss 模型上沿，跟随模型移动；每个 m
 - **直接加心**：修改 `PlayerStats.maxHealth`，同步 `healthicons`（最大生命、当前生命、心形图标），并通过 `WeaponManager.setCurrentHealth` 同步实际战斗生命。
 - **击杀掉心**：挂在 `Enemy.DropEXP`（敌人死亡后的经验掉落路径）上读取 `expLevel`；只处理 1~7 级。同一个父 `Enemy` 在 0.2 秒内只判定一次，避免同一敌人的多个部件重复触发。
 - **Mini-boss 血条**：优先从 `GameManager.minibossAliveList` 取 mini-boss，并按 `transform.root` 聚合根节点下的部位；列表为空或缺失时回退到场景中 `Enemy.isMiniBoss` 的扫描结果。单机/房主按各活动部位的 `currentHealth / maxHealth` 求和；客户端按各部位的 `CoopDisplayMaxHealth() * CoopPartHealthFraction()` 求和。头顶锚点取自这些部位所有 MeshRenderer/SkinnedMeshRenderer 包围盒的最高点，再投影到屏幕；不进行墙体或遮挡检测。
+- **Mini-boss 血条颜色**：用该组的总最大生命 `H` 计算 `t = clamp((ln(H) - ln(2500)) / (ln(900000) - ln(2500)), 0, 1)`，再按 `t` 在三段绿色（浅绿 → 中绿 → 深绿）之间插值。填充长度仍按 `当前总生命 / 最大总生命` 计算。颜色只取决于总最大生命，不会因为当前掉血而变浅。
 - 角色判定：优先读取 `WavedashCoopWorld.IsClientRun` / `IsHostRun`，再用 `CoopEnemySync.ClientActive` / `HostActive` 兜底；都不成立时按单机 `Solo` 处理。
 - 单局最大生命的安全上限为 999；达到上限后 F6 加心会被忽略。
 
@@ -107,18 +108,23 @@ Level6ChancePercent = 8
 Level7ChancePercent = 10
 
 [MiniBossHealthBars]
-Width = 110
-Height = 10
-Border = 2
+Width = 330
+Height = 30
+Border = 6
+ColorMinHealth = 2500
+ColorMaxHealth = 900000
 ```
 
 - `HUD.Enabled`：HUD 和 mini-boss 血条是否显示，也可在局内按 `T` 一起切换。
 - `HUD.DpsWindowSeconds`：DPS 滚动窗口秒数，默认 3；运行时会限制在 0.25 到 30 之间。
 - `HeartDrops.Enabled`：击杀掉心总开关，也可在局内按 `R` 切换。
 - `HeartDrops.LevelNChancePercent`：`expLevel = N` 的敌人每次被击杀时的掉心百分比，限制在 0 到 100 之间。
-- `MiniBossHealthBars.Width`：血条宽度，按 1080p 像素计，默认 110，限制在 40 到 400 之间。
-- `MiniBossHealthBars.Height`：血条总高度（含灰色边框），按 1080p 像素计，默认 10，限制在 4 到 60 之间。
-- `MiniBossHealthBars.Border`：灰色外边框厚度，按 1080p 像素计，默认 2，限制在 1 到 8 之间。
+- `MiniBossHealthBars.Width`：血条宽度，按 1080p 像素计，默认 330，限制在 40 到 400 之间。
+- `MiniBossHealthBars.Height`：血条总高度（含灰色边框），按 1080p 像素计，默认 30，限制在 4 到 60 之间。
+- `MiniBossHealthBars.Border`：灰色外边框厚度，按 1080p 像素计，默认 6，限制在 1 到 8 之间。0.5.0 只放大了边框和血条，头顶间距仍为 5 px。
+- `MiniBossHealthBars.ColorMinHealth`：映射到最浅绿色的总最大生命值，默认 2500。
+- `MiniBossHealthBars.ColorMaxHealth`：映射到最深绿色的总最大生命值，默认 900000。
+- `MiniBossHealthBars.LayoutVersion`：内部迁移标记（当前为 2），不要手动修改；用于把 0.4.0 的旧尺寸 110/10/2 自动升级为 330/30/6，同时保留手动改过的其他数值。
 
 ## 已知限制
 
@@ -127,6 +133,7 @@ Border = 2
 - 联机同步依赖游戏原版的合作模式网络入口；目前双人测试确认掉心可出现且双方各能拾取一次，唯一拾取、F6 同步可见性尚未完成。
 - mini-boss 血条只显示 mini-boss，不会替换最终 Boss 原有血条；普通敌人不显示该血条。
 - mini-boss 血条的客户端血量显示尚未在双人环境验证；原版客户端未安装本 Mod 时也不会看到血条。
+- 绿色渐变的参考范围默认按 Nightmare 单机实测的 2,500~900,000 总最大生命标定；如果联机人数、难度或其他 Mod 让生命值超过范围，颜色会裁剪到最浅/最深端点。可以在配置里修改两个参考值。
 - 加心、掉心属于作弊行为。本插件不修改分数、排行榜或成就上传逻辑，请不要在需要公平记录的局里使用。
 - 英文 HUD/提示标签，避免 IMGUI 中文字体问题。
 - 没有专门的设置面板；功能通过按键和配置文件控制。
@@ -204,6 +211,17 @@ dotnet build .\Disfigure.CombatHud.csproj -c Release -p:GamePath="D:\SteamLibrar
 - 场景中的普通敌人没有显示血条；最终 Boss 没有专门验证。
 - 测试使用临时探测插件生成 mini-boss，测试完成后已从游戏插件目录移除；存档已恢复。
 - 客户端血条和双人同步血量尚未实测。
+
+### 0.5.0 血条放大、对数绿色渐变和配置迁移
+
+- 采集了 35 个 Nightmare 单机 mini-boss 的总最大生命值（按当前实际生成值合计所有活动部位）：Map 1 为 2,500~500,000，Map 2 为 2,750~900,000，Map 3 为 3,500~400,000；跨地图范围为 2,500~900,000，最高是 Map 2 的三部位 mini-boss 合计 900,000。
+- 0.4.0 的旧配置 `110/10/2` 成功自动迁移为 `330/30/6`，并写入颜色范围 2,500/900,000 和 `LayoutVersion = 2`；手动改过的其他设置未被覆盖。
+- 在 Map 2 Nightmare 同一局中生成 2,750 血的 `map2miniboss0` 和 900,000 血的 `map2miniboss9`（三部位）：
+  - 血条外层宽度 330 px、高度 30 px；绿色填充宽度 318 px、高度 18 px，对应左右上下各 6 px 灰色边框，头顶间距保持 5 px。
+  - 2,750 血 mini-boss 的填充实测为浅绿 `(183, 241, 176)`；900,000 血 mini-boss 的填充实测为深绿 `(8, 77, 28)`。两者分别接近配置的浅绿端点和深绿端点，符合对数映射。
+  - 按 `T` 关闭后两只 mini-boss 的血条消失，再按一次恢复。
+- 测试日志无异常；测试存档已恢复，临时探测插件已移除。
+- 客户端（队友安装 Mod 后）的颜色和血量同步仍未双人实测。
 
 ## 实现参考
 

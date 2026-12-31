@@ -13,7 +13,7 @@ public sealed class CombatHudPlugin : BasePlugin
 
     public const string Name = "Disfigure Combat HUD";
 
-    public const string Version = "0.4.0";
+    public const string Version = "0.5.0";
 
     internal static ManualLogSource SharedLog { get; private set; } = null!;
 

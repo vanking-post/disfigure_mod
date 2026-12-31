@@ -14,7 +14,9 @@ internal sealed class MiniBossHealthBars
 
     private static readonly Color BorderColor = new(0.56f, 0.56f, 0.56f, 1f);
     private static readonly Color BackgroundColor = new(0.03f, 0.03f, 0.03f, 0.92f);
-    private static readonly Color FillColor = new(0.20f, 0.78f, 0.28f, 1f);
+    private static readonly Color LightGreen = new(0.73f, 0.95f, 0.70f, 1f);
+    private static readonly Color MidGreen = new(0.32f, 0.82f, 0.38f, 1f);
+    private static readonly Color DeepGreen = new(0.03f, 0.30f, 0.11f, 1f);
 
     private readonly Settings settings;
     private readonly List<Group> groups = new();
@@ -105,7 +107,7 @@ internal sealed class MiniBossHealthBars
 
                 if (fraction > 0f)
                 {
-                    GUI.color = FillColor;
+                    GUI.color = GetFillColor(group.Max);
                     GUI.DrawTexture(
                         new Rect(x + border, y + border, innerWidth * fraction, innerHeight),
                         Texture2D.whiteTexture);
@@ -255,6 +257,29 @@ internal sealed class MiniBossHealthBars
         x = screenPoint.x;
         y = Screen.height - screenPoint.y;
         return true;
+    }
+
+    private Color GetFillColor(float maxHealth)
+    {
+        var minHealth = settings.MiniBossBarColorMinHealth.Value;
+        var maxHealthReference = settings.MiniBossBarColorMaxHealth.Value;
+        if (minHealth <= 0f)
+        {
+            minHealth = 1f;
+        }
+
+        if (maxHealthReference <= minHealth)
+        {
+            maxHealthReference = minHealth * 10f;
+        }
+
+        var health = Math.Max(1f, maxHealth);
+        var t = (Math.Log(health) - Math.Log(minHealth))
+            / (Math.Log(maxHealthReference) - Math.Log(minHealth));
+        t = Math.Clamp(t, 0.0, 1.0);
+        return t <= 0.5
+            ? Color.Lerp(LightGreen, MidGreen, (float)(t * 2.0))
+            : Color.Lerp(MidGreen, DeepGreen, (float)((t - 0.5) * 2.0));
     }
 
     private sealed class Group

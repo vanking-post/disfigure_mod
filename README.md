@@ -1,13 +1,13 @@
 # Disfigure Combat HUD
 
-适用于 **Disfigure** 的 BepInEx 6（Unity IL2CPP）本地 Mod，当前版本 **0.4.0**。
+适用于 **Disfigure** 的 BepInEx 6（Unity IL2CPP）本地 Mod，当前版本 **0.5.0**。
 
 ![Combat HUD preview](Source/CombatHud/preview.png)
 
 ## 功能
 
 - DPS 和当前敌人数 HUD，可用 `T` 显示/隐藏。
-- mini-boss 头顶血条：灰色外边框、绿色血量填充，跟随 mini-boss 移动，多部位按所有部位的总生命计算，屏幕内显示且不做墙体遮挡检测。和 HUD 共用 `T` 键开关。
+- mini-boss 头顶血条：330×30 像素（1080p，含 6 px 灰色外边框），绿色填充跟随当前总血量，颜色按总最大生命值从浅绿到深绿做对数渐变；跟随 mini-boss 移动，多部位按所有部位的总生命计算，屏幕内显示且不做墙体遮挡检测。和 HUD 共用 `T` 键开关。
 - 击杀敌人时按经验等级概率掉落原版心形拾取物，可用 `R` 开启/关闭。
 - `F6` 增加 1 颗心，`Shift+F6` 增加 5 颗心。
 - 合作模式下，掉心判定由房主执行；联机时 `R` 和 `F6` 仅房主有效。

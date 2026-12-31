@@ -4,6 +4,12 @@ namespace Disfigure.Mods.CombatHud;
 
 internal sealed class Settings
 {
+    private const float MigratedBarWidth = 110f;
+    private const float MigratedBarHeight = 10f;
+    private const float MigratedBarBorder = 2f;
+    private const float MigratedLayoutVersion = 2f;
+    private const float DefaultColorMinHealth = 2500f;
+    private const float DefaultColorMaxHealth = 900000f;
     private static readonly float[] DefaultHeartDropChances = { 0.2f, 0.4f, 0.6f, 1f, 5f, 8f, 10f };
     private readonly ConfigFile config;
     private readonly ConfigEntry<float>[] heartDropChances;
@@ -38,21 +44,69 @@ internal sealed class Settings
                 $"Drop chance for enemy expLevel {level}, in percent. Values outside 0 to 100 are clamped.");
         }
 
+        var existingConfig = File.Exists(config.ConfigFilePath) ? File.ReadAllText(config.ConfigFilePath) : string.Empty;
+        var hadMiniBossLayout = existingConfig.IndexOf("[MiniBossHealthBars]", StringComparison.Ordinal) >= 0;
+        var hadLayoutVersion = existingConfig.IndexOf("LayoutVersion", StringComparison.Ordinal) >= 0;
+
         MiniBossBarWidth = config.Bind(
             "MiniBossHealthBars",
             "Width",
-            110f,
+            330f,
             "Mini-boss health bar width in pixels at 1080p. Values outside 40 to 400 are clamped.");
         MiniBossBarHeight = config.Bind(
             "MiniBossHealthBars",
             "Height",
-            10f,
+            30f,
             "Mini-boss health bar height in pixels at 1080p, including its grey border. Values outside 4 to 60 are clamped.");
         MiniBossBarBorder = config.Bind(
             "MiniBossHealthBars",
             "Border",
-            2f,
+            6f,
             "Grey outer border thickness in pixels at 1080p. Values outside 1 to 8 are clamped.");
+        MiniBossBarColorMinHealth = config.Bind(
+            "MiniBossHealthBars",
+            "ColorMinHealth",
+            DefaultColorMinHealth,
+            "Total maximum health mapped to the lightest green. The gradient uses the logarithm of max health; lower values clamp to this color.");
+        MiniBossBarColorMaxHealth = config.Bind(
+            "MiniBossHealthBars",
+            "ColorMaxHealth",
+            DefaultColorMaxHealth,
+            "Total maximum health mapped to the deepest green. The gradient uses the logarithm of max health; higher values clamp to this color.");
+        var layoutVersion = config.Bind(
+            "MiniBossHealthBars",
+            "LayoutVersion",
+            (int)MigratedLayoutVersion,
+            "Internal layout version used for one-time config migration. Do not edit.");
+
+        if (hadMiniBossLayout && !hadLayoutVersion)
+        {
+            var changed = false;
+            if (Math.Abs(MiniBossBarWidth.Value - MigratedBarWidth) < 0.01f)
+            {
+                MiniBossBarWidth.Value = 330f;
+                changed = true;
+            }
+
+            if (Math.Abs(MiniBossBarHeight.Value - MigratedBarHeight) < 0.01f)
+            {
+                MiniBossBarHeight.Value = 30f;
+                changed = true;
+            }
+
+            if (Math.Abs(MiniBossBarBorder.Value - MigratedBarBorder) < 0.01f)
+            {
+                MiniBossBarBorder.Value = 6f;
+                changed = true;
+            }
+
+            layoutVersion.Value = (int)MigratedLayoutVersion;
+            config.Save();
+            if (changed)
+            {
+                CombatHudPlugin.SharedLog.LogInfo("Migrated mini-boss bar layout to the 0.5.0 defaults.");
+            }
+        }
     }
 
     internal ConfigEntry<bool> HudEnabled { get; }
@@ -66,6 +120,10 @@ internal sealed class Settings
     internal ConfigEntry<float> MiniBossBarHeight { get; }
 
     internal ConfigEntry<float> MiniBossBarBorder { get; }
+
+    internal ConfigEntry<float> MiniBossBarColorMinHealth { get; }
+
+    internal ConfigEntry<float> MiniBossBarColorMaxHealth { get; }
 
     internal void SetHudEnabled(bool enabled)
     {
