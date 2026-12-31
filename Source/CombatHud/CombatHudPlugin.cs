@@ -13,7 +13,7 @@ public sealed class CombatHudPlugin : BasePlugin
 
     public const string Name = "Disfigure Combat HUD";
 
-    public const string Version = "0.3.0";
+    public const string Version = "0.4.0";
 
     internal static ManualLogSource SharedLog { get; private set; } = null!;
 
@@ -35,6 +35,6 @@ public sealed class CombatHudPlugin : BasePlugin
 
         AddComponent<CombatHudBehaviour>();
         Log.LogInfo(
-            $"{Name} {Version} loaded. T: HUD, R: heart drops, F6: +1 heart, Shift+F6: +5 hearts.");
+            $"{Name} {Version} loaded. T: HUD and mini-boss bars, R: heart drops, F6: +1 heart, Shift+F6: +5 hearts.");
     }
 }

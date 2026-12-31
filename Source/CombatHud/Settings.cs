@@ -15,7 +15,7 @@ internal sealed class Settings
             "HUD",
             "Enabled",
             true,
-            "Whether the DPS and enemy HUD is visible. Press T during a run to toggle it.");
+            "Whether the DPS, enemy count, and mini-boss health bars are visible. Press T during a run to toggle it.");
         DpsWindowSeconds = config.Bind(
             "HUD",
             "DpsWindowSeconds",
@@ -37,6 +37,22 @@ internal sealed class Settings
                 DefaultHeartDropChances[i],
                 $"Drop chance for enemy expLevel {level}, in percent. Values outside 0 to 100 are clamped.");
         }
+
+        MiniBossBarWidth = config.Bind(
+            "MiniBossHealthBars",
+            "Width",
+            110f,
+            "Mini-boss health bar width in pixels at 1080p. Values outside 40 to 400 are clamped.");
+        MiniBossBarHeight = config.Bind(
+            "MiniBossHealthBars",
+            "Height",
+            10f,
+            "Mini-boss health bar height in pixels at 1080p, including its grey border. Values outside 4 to 60 are clamped.");
+        MiniBossBarBorder = config.Bind(
+            "MiniBossHealthBars",
+            "Border",
+            2f,
+            "Grey outer border thickness in pixels at 1080p. Values outside 1 to 8 are clamped.");
     }
 
     internal ConfigEntry<bool> HudEnabled { get; }
@@ -44,6 +60,12 @@ internal sealed class Settings
     internal ConfigEntry<float> DpsWindowSeconds { get; }
 
     internal ConfigEntry<bool> HeartDropsEnabled { get; }
+
+    internal ConfigEntry<float> MiniBossBarWidth { get; }
+
+    internal ConfigEntry<float> MiniBossBarHeight { get; }
+
+    internal ConfigEntry<float> MiniBossBarBorder { get; }
 
     internal void SetHudEnabled(bool enabled)
     {

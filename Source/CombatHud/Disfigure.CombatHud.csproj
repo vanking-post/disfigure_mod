@@ -8,7 +8,7 @@
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <AssemblyName>Disfigure.CombatHud</AssemblyName>
     <RootNamespace>Disfigure.Mods.CombatHud</RootNamespace>
-    <Version>0.3.0</Version>
+    <Version>0.4.0</Version>
 
     <GamePath Condition="'$(GamePath)' == '' and '$(DISFIGURE_GAME_PATH)' != ''">$(DISFIGURE_GAME_PATH)</GamePath>
     <GamePath Condition="'$(GamePath)' == '' and Exists('$(MSBuildProjectDirectory)\..\..\BepInEx\interop\Assembly-CSharp.dll')">$(MSBuildProjectDirectory)\..\..\</GamePath>

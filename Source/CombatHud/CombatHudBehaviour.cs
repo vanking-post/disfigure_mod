@@ -9,6 +9,7 @@ public sealed class CombatHudBehaviour : MonoBehaviour
     private readonly Settings settings = CombatHudPlugin.Options;
     private readonly DpsMeter dps = new();
     private readonly HudRenderer hud = new();
+    private readonly MiniBossHealthBars miniBossBars;
     private bool inRun;
     private int enemiesOnScreen;
     private double dpsValue;
@@ -19,6 +20,7 @@ public sealed class CombatHudBehaviour : MonoBehaviour
     public CombatHudBehaviour(IntPtr handle)
         : base(handle)
     {
+        miniBossBars = new MiniBossHealthBars(settings);
     }
 
     public void Update()
@@ -35,6 +37,7 @@ public sealed class CombatHudBehaviour : MonoBehaviour
             {
                 inRun = false;
                 dps.Reset();
+                miniBossBars.Reset();
                 CombatHudPlugin.SharedLog.LogInfo("Run ended.");
             }
 
@@ -91,6 +94,7 @@ public sealed class CombatHudBehaviour : MonoBehaviour
         dpsWindow = Math.Clamp(settings.DpsWindowSeconds.Value, 0.25f, 30f);
         dpsValue = dps.Update(Time.time, RunSessionStats.TotalDamageDealt, dpsWindow);
         enemiesOnScreen = game!.enemiesOnScreen;
+        miniBossBars.Update(CoopMode.CurrentRole());
     }
 
     public void OnGUI()
@@ -103,6 +107,7 @@ public sealed class CombatHudBehaviour : MonoBehaviour
         if (settings.HudEnabled.Value)
         {
             hud.Draw(dpsValue, enemiesOnScreen, dpsWindow);
+            miniBossBars.Draw();
         }
 
         if (Time.unscaledTime < heartDropToastUntil)
